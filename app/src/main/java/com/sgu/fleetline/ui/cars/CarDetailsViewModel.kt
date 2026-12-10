@@ -23,6 +23,9 @@ class CarDetailsViewModel(
     private val repository = FleetlineRepository(application)
     private val carId: String = savedStateHandle.get<String>("carId").orEmpty()
 
+    /** The rental window used for the availability quote, if any. */
+    val criteria: BrowseCarsCriteria? = SearchSession.criteria
+
     private val _car = MutableStateFlow(CarsRepository.carById(carId))
     val car: StateFlow<Car?> = _car.asStateFlow()
 

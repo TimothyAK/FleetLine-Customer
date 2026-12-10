@@ -130,19 +130,23 @@ fun CarListCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(Dimens.space4))
-            Text(
-                text = car.specs,
-                style = FleetlineType.BodySupporting,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(Dimens.space4))
-            Text(
-                text = car.plate,
-                style = FleetlineType.LabelMetadata,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            if (car.specs.isNotBlank()) {
+                Text(
+                    text = car.specs,
+                    style = FleetlineType.BodySupporting,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(Dimens.space4))
+            }
+            if (car.plate.isNotBlank()) {
+                Text(
+                    text = car.plate,
+                    style = FleetlineType.LabelMetadata,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
 }

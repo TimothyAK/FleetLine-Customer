@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sgu.fleetline.data.repo.FleetlineRepository
 import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.SearchSession
 import com.sgu.fleetline.ui.identity.IdentityDocumentStore
 import com.sgu.fleetline.ui.identity.toIdentityDocument
 import com.sgu.fleetline.ui.licence.LicenceStore
@@ -64,6 +65,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
             IdentityDocumentStore.clear()
             // Clear browse cars state so filters/results reset on re-login
             CarsRepository.replaceAll(emptyList())
+            SearchSession.criteria = null
+            SearchSession.selectedCar = null
             onLoggedOut()
         }
     }

@@ -29,6 +29,7 @@ import com.sgu.fleetline.ui.bookings.BookingRecord
 import com.sgu.fleetline.ui.bookings.BookingsRepository
 import com.sgu.fleetline.ui.cars.Car
 import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.carLine
 import com.sgu.fleetline.ui.cars.components.CarImage
 import com.sgu.fleetline.ui.theme.ActionDestructive
 import com.sgu.fleetline.ui.theme.Dimens
@@ -85,18 +86,23 @@ fun BookingDetailCarCard(
                     style = FleetlineType.TitleCard,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = booking.car.plate,
-                    style = FleetlineType.LabelLink,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = "${booking.car.color} · ${booking.car.fuelType} · ${booking.car.seats}",
-                    style = FleetlineType.BodySupporting,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (booking.car.plate.isNotBlank()) {
+                    Spacer(Modifier.height(Dimens.space4))
+                    Text(
+                        text = booking.car.plate,
+                        style = FleetlineType.LabelLink,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                val carSpecs = carLine(booking.car.color, booking.car.fuelType, booking.car.seats)
+                if (carSpecs.isNotBlank()) {
+                    Spacer(Modifier.height(Dimens.space4))
+                    Text(
+                        text = carSpecs,
+                        style = FleetlineType.BodySupporting,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sgu.fleetline.ui.cars.Car
 import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.carLine
 import com.sgu.fleetline.ui.cars.components.CarImage
 import com.sgu.fleetline.ui.theme.Dimens
 import com.sgu.fleetline.ui.theme.FleetlineTheme
@@ -109,17 +110,23 @@ fun BookingCarSummaryCard(
             )
             Spacer(Modifier.width(Dimens.space12))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${car.plate} · ${car.color}",
-                    style = FleetlineType.BodySupporting,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = "${car.seats} · ${car.category} · ${car.fuelType}",
-                    style = FleetlineType.BodySupporting,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                val identity = carLine(car.plate, car.color)
+                if (identity.isNotBlank()) {
+                    Text(
+                        text = identity,
+                        style = FleetlineType.BodySupporting,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(Dimens.space4))
+                }
+                val specs = carLine(car.seats, car.category, car.fuelType)
+                if (specs.isNotBlank()) {
+                    Text(
+                        text = specs,
+                        style = FleetlineType.BodySupporting,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

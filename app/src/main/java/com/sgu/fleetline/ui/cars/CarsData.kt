@@ -25,9 +25,11 @@ data class Car(
     val category: String,
     val apiId: Int? = null,
     val year: Int? = null,
+    val transmission: String? = null,
     val dailyPrice: Long? = null,
     val depositAmount: Long? = null,
     val available: Boolean = true,
+    val driverAvailable: Boolean? = null,
     val photoUrl: String? = null,
     val quote: QuoteDto? = null,
 )
@@ -139,21 +141,26 @@ object CarsRepository {
     }
 }
 
+/** Joins only the non-blank parts with a middle dot, e.g. "White · Petrol · 5 seats". */
+internal fun carLine(vararg parts: String?): String =
+    parts.filterNotNull().filter { it.isNotBlank() }.joinToString(" · ")
+
 internal fun CarInPeriodDto.toCar(): Car = Car(
     id = id.toString(),
     apiId = id,
     model = "$brand $model".trim(),
-    specs = listOfNotNull(
-        "$seats seats",
+    specs = carLine(
+        if (seats > 0) "$seats seats" else null,
         fuelType?.replaceFirstChar { it.uppercase() },
         color,
-    ).joinToString(" ? "),
-    plate = licensePlate.orEmpty().ifBlank { "?" },
-    color = color.orEmpty().ifBlank { "?" },
-    fuelType = fuelType?.replaceFirstChar { it.uppercase() } ?: "?",
-    seats = "$seats seats",
-    category = size?.labelForSize() ?: "?",
+    ),
+    plate = licensePlate.orEmpty(),
+    color = color.orEmpty(),
+    fuelType = fuelType?.replaceFirstChar { it.uppercase() }.orEmpty(),
+    seats = if (seats > 0) "$seats seats" else "",
+    category = size?.labelForSize().orEmpty(),
     year = year,
+    transmission = transmission?.labelForTransmission(),
     dailyPrice = dailyPrice,
     depositAmount = depositAmount,
     available = available,
@@ -165,23 +172,31 @@ internal fun CarDetailDto.toCar(): Car = Car(
     id = id.toString(),
     apiId = id,
     model = "$brand $model".trim(),
-    specs = listOfNotNull(
-        "$seats seats",
-        fuelType?.replaceFirstChar { it.uppercase() }.orEmpty(),
-        color.orEmpty(),
-    ).joinToString(" "),
+    specs = carLine(
+        if (seats > 0) "$seats seats" else null,
+        fuelType?.replaceFirstChar { it.uppercase() },
+        color,
+    ),
     plate = licensePlate.orEmpty(),
     color = color.orEmpty(),
-    fuelType = fuelType?.replaceFirstChar { it.uppercase() }.orEmpty() ?: "",
-    seats = "$seats seats",
-    category = size?.labelForSize() ?: "Unknown",
+    fuelType = fuelType?.replaceFirstChar { it.uppercase() }.orEmpty(),
+    seats = if (seats > 0) "$seats seats" else "",
+    category = size?.labelForSize().orEmpty(),
     year = year,
+    transmission = transmission?.labelForTransmission(),
     dailyPrice = dailyPrice,
     depositAmount = depositAmount,
     available = availability?.available ?: true,
+    driverAvailable = availability?.driverAvailable,
     photoUrl = photoUrl,
     quote = availability?.quote,
 )
+
+private fun String.labelForTransmission(): String = when (lowercase(Locale.ENGLISH)) {
+    "manual" -> "Manual"
+    "automatic" -> "Automatic"
+    else -> replaceFirstChar { it.uppercase() }
+}
 
 private fun String.labelForSize(): String = when (lowercase(Locale.ENGLISH)) {
     "compact" -> "Compact"

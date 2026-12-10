@@ -1,5 +1,6 @@
 package com.sgu.fleetline.ui.booking
 
+import com.sgu.fleetline.ui.cars.BrowseCarsCriteria
 import com.sgu.fleetline.ui.cars.Car
 import com.sgu.fleetline.ui.cars.CarsRepository
 import java.time.Duration
@@ -49,6 +50,18 @@ data class BookingDates(
         )
     }
 }
+
+/**
+ * Turns the window confirmed on the Browse cars screen into the booking window.
+ * The pick-up/return time is the Browse default (09:00); the old rental-dates
+ * step used the same time.
+ */
+fun BrowseCarsCriteria.toBookingDates(): BookingDates = BookingDates(
+    startDate = startDate,
+    startTime = start.toLocalTime(),
+    endDate = endDate,
+    endTime = end.toLocalTime(),
+)
 
 data class BookingDraft(
     val bookingId: String,

@@ -23,7 +23,6 @@ class NavigationPolicyTest {
             NavRoutes.HOME,
             NavRoutes.BROWSE_CARS,
             NavRoutes.CAR_DETAILS,
-            NavRoutes.RENTAL_DATES,
             NavRoutes.REVIEW_BOOKING,
             NavRoutes.BOOKING_CONFIRMED,
             NavRoutes.BOOKINGS_UPCOMING,
@@ -34,11 +33,11 @@ class NavigationPolicyTest {
             NavRoutes.CANCELLED_BOOKING_DETAILS,
             NavRoutes.PROFILE,
             NavRoutes.DRIVING_LICENCE,
-            NavRoutes.NO_DRIVING_LICENCE,
             NavRoutes.ADD_DRIVING_LICENCE,
             NavRoutes.UPDATE_DRIVING_LICENCE,
-            NavRoutes.UPLOAD_LICENCE_PHOTO,
             NavRoutes.LICENCE_SAVED,
+            NavRoutes.IDENTITY_DOCUMENT,
+            NavRoutes.ADD_IDENTITY_DOCUMENT,
         )
         signedInRoutes.forEach { route ->
             assertTrue("$route must show the bottom bar", showsBottomBar(route))
@@ -51,7 +50,6 @@ class NavigationPolicyTest {
 
         assertEquals(MainTab.Browse, mainTabForRoute(NavRoutes.BROWSE_CARS))
         assertEquals(MainTab.Browse, mainTabForRoute(NavRoutes.CAR_DETAILS))
-        assertEquals(MainTab.Browse, mainTabForRoute(NavRoutes.RENTAL_DATES))
         assertEquals(MainTab.Browse, mainTabForRoute(NavRoutes.REVIEW_BOOKING))
         assertEquals(MainTab.Browse, mainTabForRoute(NavRoutes.BOOKING_CONFIRMED))
 
@@ -84,5 +82,17 @@ class NavigationPolicyTest {
         )
         assertTrue(shouldNavigateToTab(NavRoutes.CAR_DETAILS, NavRoutes.BROWSE_CARS))
         assertTrue(shouldNavigateToTab(NavRoutes.HOME, NavRoutes.PROFILE))
+    }
+
+    @Test
+    fun `logout clears every stateful tab root`() {
+        assertTrue(NavRoutes.BROWSE_CARS in logoutResetRoutes)
+        assertTrue(NavRoutes.BOOKINGS_UPCOMING in logoutResetRoutes)
+        assertTrue(NavRoutes.BOOKINGS_ACTIVE in logoutResetRoutes)
+        assertTrue(NavRoutes.BOOKINGS_PAST in logoutResetRoutes)
+        assertTrue(NavRoutes.PROFILE in logoutResetRoutes)
+        logoutResetRoutes.forEach { route ->
+            assertTrue("$route must belong to a signed-in tab", showsBottomBar(route))
+        }
     }
 }

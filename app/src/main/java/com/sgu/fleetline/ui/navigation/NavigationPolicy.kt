@@ -18,7 +18,6 @@ internal val authRoutes = setOf(
 internal val browseTabRoutes = setOf(
     NavRoutes.BROWSE_CARS,
     NavRoutes.CAR_DETAILS,
-    NavRoutes.RENTAL_DATES,
     NavRoutes.REVIEW_BOOKING,
     NavRoutes.BOOKING_CONFIRMED,
 )
@@ -43,6 +42,19 @@ internal val profileTabRoutes = setOf(
     NavRoutes.LICENCE_SAVED,
     NavRoutes.IDENTITY_DOCUMENT,
     NavRoutes.ADD_IDENTITY_DOCUMENT,
+)
+
+/**
+ * Tab roots whose saved back stacks must be discarded on logout. Tabs save
+ * their state in [navigateToMain] via `saveState`, so without this a re-login
+ * would restore the previous session's Browse/Bookings/Profile state.
+ */
+internal val logoutResetRoutes = setOf(
+    NavRoutes.BROWSE_CARS,
+    NavRoutes.BOOKINGS_UPCOMING,
+    NavRoutes.BOOKINGS_ACTIVE,
+    NavRoutes.BOOKINGS_PAST,
+    NavRoutes.PROFILE,
 )
 
 /** The bottom bar is hidden only on the auth flow. */

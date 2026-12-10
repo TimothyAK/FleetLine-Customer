@@ -7,6 +7,8 @@ import com.sgu.fleetline.data.model.BookingDto
 import com.sgu.fleetline.data.repo.FleetlineRepository
 import com.sgu.fleetline.ui.cars.BrowseCarsCriteria
 import com.sgu.fleetline.ui.cars.Car
+import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.SearchSession
 import com.sgu.fleetline.ui.cars.toCar
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +48,8 @@ data class HomeUiState(
     val greeting: String,
     val subtitle: String,
     val featuredCars: FeaturedCarsState,
+    /** Default window used to fetch the featured car; shown on Home. */
+    val featuredWindow: BrowseCarsCriteria = BrowseCarsCriteria.default(),
     val upcomingBooking: BookingUi?,
 )
 
@@ -63,6 +67,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             greeting = "Good morning, Priya",
             subtitle = "Find the right car for your plans.",
             featuredCars = FeaturedCarsState.Loading,
+            featuredWindow = BrowseCarsCriteria.default(),
             upcomingBooking = BookingUi(
                 id = "BK-2096",
                 reference = "#BK-2096",
@@ -113,8 +118,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 maxBudget = null,
             ).onSuccess { response ->
                 val car = response.cars.firstOrNull()?.toCar()
+                if (car != null) {
+                    // Keep the car resolvable on the details screen and reuse
+                    // the same window for its quote and the booking.
+                    CarsRepository.upsert(car)
+                    SearchSession.criteria = criteria
+                }
                 _state.update {
                     it.copy(
+                        featuredWindow = criteria,
                         featuredCars = if (car == null) {
                             FeaturedCarsState.Empty
                         } else {

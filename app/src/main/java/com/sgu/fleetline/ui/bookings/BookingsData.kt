@@ -10,6 +10,7 @@ import com.sgu.fleetline.ui.booking.BookingDates
 import com.sgu.fleetline.ui.booking.BookingFormat
 import com.sgu.fleetline.ui.cars.Car
 import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.carLine
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -107,7 +108,7 @@ internal fun BookingDto.toRecord(): BookingRecord {
         ),
         status = status.toBookingStatus(),
         driverName = driver?.name ?: "Driver to be assigned",
-        driverPhone = driver?.phoneNumber.orEmpty().ifBlank { "?" },
+        driverPhone = driver?.phoneNumber.orEmpty().ifBlank { "—" },
         withDriver = withDriver,
         depositStatus = depositStatus,
     )
@@ -117,12 +118,15 @@ private fun BookingCarDto.toCar(): Car = Car(
     id = id.toString(),
     apiId = id,
     model = "$brand $model".trim(),
-    specs = "$seats seats ? ${transmission?.replaceFirstChar { it.uppercase() } ?: "?"}",
-    plate = licensePlate.orEmpty().ifBlank { "?" },
-    color = color.orEmpty().ifBlank { "?" },
-    fuelType = "?",
-    seats = "$seats seats",
-    category = "?",
+    specs = carLine(
+        if (seats > 0) "$seats seats" else null,
+        transmission?.replaceFirstChar { it.uppercase() },
+    ),
+    plate = licensePlate.orEmpty(),
+    color = color.orEmpty(),
+    fuelType = "",
+    seats = if (seats > 0) "$seats seats" else "",
+    category = "",
     photoUrl = photoUrl,
 )
 

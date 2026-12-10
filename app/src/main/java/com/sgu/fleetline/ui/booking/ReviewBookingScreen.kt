@@ -28,12 +28,14 @@ import com.sgu.fleetline.data.repo.FleetlineRepository
 import com.sgu.fleetline.ui.booking.components.BookingCarSummaryCard
 import com.sgu.fleetline.ui.booking.components.BookingPrimaryButton
 import com.sgu.fleetline.ui.booking.components.BookingTopBar
+import com.sgu.fleetline.ui.booking.components.PriceSummaryCard
 import com.sgu.fleetline.ui.bookings.BookingsRepository
 import com.sgu.fleetline.ui.bookings.toRecord
 import com.sgu.fleetline.ui.cars.CarsRepository
 import com.sgu.fleetline.ui.theme.Dimens
 import com.sgu.fleetline.ui.theme.FleetlineTheme
 import com.sgu.fleetline.ui.theme.FleetlineType
+import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,7 +48,7 @@ data class ReviewBookingUiState(
     val readiness: com.sgu.fleetline.data.model.ReadinessDto? = null,
 )
 
-/** Resolves the draft saved by the rental-dates step. */
+/** Resolves the draft saved when the customer chose to rent the car. */
 class ReviewBookingViewModel(
     application: Application,
     savedStateHandle: SavedStateHandle,
@@ -112,7 +114,7 @@ class ReviewBookingViewModel(
 
 /**
  * Review booking step (mockups 11, 37 and 47). Everything shown here comes
- * from the draft created in [RentalDatesScreen].
+ * from the draft created when the customer tapped "Rent this car".
  */
 @Composable
 fun ReviewBookingScreen(
@@ -176,6 +178,14 @@ private fun ReviewBookingContent(
 
             Spacer(Modifier.height(Dimens.space12))
             RentalPeriodCard(draft = draft)
+
+            Spacer(Modifier.height(Dimens.space12))
+            PriceSummaryCard(
+                quote = draft.car.quote,
+                periodLabel = draft.pricePeriodLabel(),
+                dailyPrice = draft.car.dailyPrice,
+                depositAmount = draft.car.depositAmount,
+            )
 
             Spacer(Modifier.height(Dimens.space12))
             CustomerCard(draft = draft)
@@ -283,6 +293,15 @@ private fun RentalPeriodCard(
     }
 }
 
+/** "12 Dec 2026 – 14 Dec 2026 · 2 days" shown above the price summary lines. */
+private fun BookingDraft.pricePeriodLabel(): String {
+    val days = car.quote?.days
+        ?: ChronoUnit.DAYS.between(dates.startDate, dates.endDate).toInt()
+    val dayLabel = if (days == 1) "1 day" else "$days days"
+    return "${BookingFormat.fieldDate(dates.startDate)} – " +
+        "${BookingFormat.fieldDate(dates.endDate)} · $dayLabel"
+}
+
 @Composable
 private fun CustomerCard(
     draft: BookingDraft,
@@ -341,7 +360,7 @@ internal fun MissingBookingContent(
             )
             Spacer(Modifier.height(Dimens.space8))
             Text(
-                text = "Return to the car details and choose your rental dates again.",
+                text = "Return to Browse cars and choose your dates again.",
                 style = FleetlineType.BodyDefault,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

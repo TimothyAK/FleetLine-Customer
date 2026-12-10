@@ -12,7 +12,6 @@ class NavRoutesTest {
     @Test
     fun `builders replace their placeholders with the argument`() {
         assertEquals("car_details/innova", NavRoutes.carDetails("innova"))
-        assertEquals("rental_dates/innova", NavRoutes.rentalDates("innova"))
         assertEquals("review_booking/BK-2096", NavRoutes.reviewBooking("BK-2096"))
         assertEquals("booking_confirmed/BK-2096", NavRoutes.bookingConfirmed("BK-2096"))
         assertEquals("booking_details/BK-2096", NavRoutes.bookingDetails("BK-2096"))
@@ -27,7 +26,6 @@ class NavRoutesTest {
     fun `built routes leave no placeholder tokens`() {
         val routes = listOf(
             NavRoutes.carDetails("innova"),
-            NavRoutes.rentalDates("innova"),
             NavRoutes.reviewBooking("BK-2096"),
             NavRoutes.bookingConfirmed("BK-2096"),
             NavRoutes.bookingDetails("BK-2096"),

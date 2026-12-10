@@ -436,7 +436,7 @@ private fun FleetContent(
     onCarClick: (String) -> Unit,
 ) {
     Text(
-        text = "Available fleet ? ${cars.size} cars",
+        text = "Available fleet · ${cars.size} cars",
         style = FleetlineType.LabelMetadata,
         color = MaterialTheme.colorScheme.onBackground,
     )

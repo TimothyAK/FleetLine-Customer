@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.sgu.fleetline.ui.booking.components.BookingPrimaryButton
+import com.sgu.fleetline.ui.cars.carLine
 import com.sgu.fleetline.ui.cars.components.CarImage
 import com.sgu.fleetline.ui.bookings.BookingRecord
 import com.sgu.fleetline.ui.bookings.BookingsRepository
@@ -138,30 +139,35 @@ fun BookingListCard(
                     style = FleetlineType.TitleCard,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = booking.car.plate,
-                    style = FleetlineType.BodySupporting,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (booking.car.plate.isNotBlank()) {
+                    Spacer(Modifier.height(Dimens.space4))
+                    Text(
+                        text = booking.car.plate,
+                        style = FleetlineType.BodySupporting,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
-        Spacer(Modifier.height(Dimens.space10))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Filled.DirectionsCar,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.width(Dimens.space8))
-            Text(
-                text = "${booking.car.color} · ${booking.car.fuelType} · ${booking.car.seats}",
-                style = FleetlineType.BodySupporting,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        val carSpecs = carLine(booking.car.color, booking.car.fuelType, booking.car.seats)
+        if (carSpecs.isNotBlank()) {
+            Spacer(Modifier.height(Dimens.space10))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Filled.DirectionsCar,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(Dimens.space8))
+                Text(
+                    text = carSpecs,
+                    style = FleetlineType.BodySupporting,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
         Spacer(Modifier.height(Dimens.space10))
         BookingDateRow(label = "Start", value = booking.startLabel)

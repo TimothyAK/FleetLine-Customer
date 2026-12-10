@@ -32,8 +32,9 @@ import com.sgu.fleetline.ui.auth.PasswordUpdatedScreen
 import com.sgu.fleetline.ui.auth.ResetEmailSentScreen
 import com.sgu.fleetline.ui.auth.ResetPasswordScreen
 import com.sgu.fleetline.ui.booking.BookingConfirmedScreen
-import com.sgu.fleetline.ui.booking.RentalDatesScreen
+import com.sgu.fleetline.ui.booking.BookingStore
 import com.sgu.fleetline.ui.booking.ReviewBookingScreen
+import com.sgu.fleetline.ui.booking.toBookingDates
 import com.sgu.fleetline.ui.bookingdetail.BookingDetailScreen
 import com.sgu.fleetline.ui.bookings.BookingsScreen
 import com.sgu.fleetline.ui.bookings.BookingsTab
@@ -42,8 +43,8 @@ import com.sgu.fleetline.ui.cancel.CancelledBookingDetailsScreen
 import com.sgu.fleetline.ui.cancel.CancelledBookingStore
 import com.sgu.fleetline.ui.cars.BrowseCarsScreen
 import com.sgu.fleetline.ui.cars.CarDetailsScreen
-import com.sgu.fleetline.ui.cars.CarUnavailableScreen
 import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.SearchSession
 import com.sgu.fleetline.ui.home.HomeScreen
 import com.sgu.fleetline.ui.identity.IdentityDocumentEditorScreen
 import com.sgu.fleetline.ui.identity.IdentityDocumentScreen
@@ -275,39 +276,27 @@ fun AppNavHost(
                 CarDetailsScreen(
                     carId = carId,
                     onBack = { navController.popBackStack() },
-                    onSelectRentalDates = {
-                        navController.navigate(NavRoutes.rentalDates(carId))
+                    onRentThisCar = {
+                        val car = CarsRepository.carById(carId)
+                        val window = SearchSession.criteria
+                        if (car != null && window != null) {
+                            val draft = BookingStore.saveDraft(
+                                car = car,
+                                dates = window.toBookingDates(),
+                                withDriver = window.withDriver,
+                            )
+                            navController.navigate(NavRoutes.reviewBooking(draft.bookingId)) {
+                                launchSingleTop = true
+                            }
+                        }
+                    },
+                    onChooseDates = {
+                        navController.navigateToMain(NavRoutes.BROWSE_CARS)
                     },
                     onBrowseOtherCars = {
                         navController.navigateToMain(NavRoutes.BROWSE_CARS)
                     },
                 )
-            }
-
-            composable(
-                route = NavRoutes.RENTAL_DATES,
-                arguments = listOf(
-                    navArgument("carId") { type = NavType.StringType },
-                ),
-            ) { entry ->
-                val carId = entry.arguments?.getString("carId").orEmpty()
-                if (CarsRepository.carById(carId) == null) {
-                    // Never substitute a different car for an unknown id.
-                    CarUnavailableScreen(
-                        onBack = { navController.popBackStack() },
-                        onChangeDates = { navController.popBackStack() },
-                        onBrowseOtherCars = {
-                            navController.navigateToMain(NavRoutes.BROWSE_CARS)
-                        },
-                    )
-                } else {
-                    RentalDatesScreen(
-                        onBack = { navController.popBackStack() },
-                        onContinue = { bookingId ->
-                            navController.navigate(NavRoutes.reviewBooking(bookingId))
-                        },
-                    )
-                }
             }
 
             composable(
@@ -320,9 +309,9 @@ fun AppNavHost(
                     onBack = { navController.popBackStack() },
                     onConfirmed = { bookingId ->
                         navController.navigate(NavRoutes.bookingConfirmed(bookingId)) {
-                            // The rental-dates and review steps are done; keep
-                            // car details as the destination behind confirmation.
-                            popUpTo(NavRoutes.RENTAL_DATES) { inclusive = true }
+                            // The review step is done; keep car details as the
+                            // destination behind confirmation.
+                            popUpTo(NavRoutes.REVIEW_BOOKING) { inclusive = true }
                         }
                     },
                 )
@@ -555,6 +544,10 @@ private fun NavHostController.navigateToLogin() {
 
 /** Signs out, clearing the whole signed-in stack before showing Login. */
 private fun NavHostController.navigateToLogout() {
+    // Tabs parked by navigateToMain(saveState = true) survive a plain pop, so
+    // drop them first; otherwise the next sign-in would restore the old
+    // Browse/Bookings/Profile state and history.
+    logoutResetRoutes.forEach { route -> clearBackStack(route) }
     // The signed-in stack is anchored on Home; pop through it so Login cannot
     // sit on top of authenticated destinations.
     if (!popBackStack(NavRoutes.HOME, inclusive = true)) {

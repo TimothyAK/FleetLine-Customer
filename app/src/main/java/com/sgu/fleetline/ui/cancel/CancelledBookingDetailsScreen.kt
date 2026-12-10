@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.sgu.fleetline.ui.booking.components.BookingPrimaryButton
 import com.sgu.fleetline.ui.booking.components.BookingTopBar
 import com.sgu.fleetline.ui.cars.CarsRepository
+import com.sgu.fleetline.ui.cars.carLine
 import com.sgu.fleetline.ui.cars.components.CarImage
 import com.sgu.fleetline.ui.theme.Dimens
 import com.sgu.fleetline.ui.theme.FleetlineTheme
@@ -140,19 +141,27 @@ private fun CancelledCarCard(
                     style = FleetlineType.TitleCard,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = cancelled.car.plate,
-                    style = FleetlineType.LabelLink,
-                    color = MaterialTheme.colorScheme.onSurface,
+                if (cancelled.car.plate.isNotBlank()) {
+                    Spacer(Modifier.height(Dimens.space4))
+                    Text(
+                        text = cancelled.car.plate,
+                        style = FleetlineType.LabelLink,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                val carSpecs = carLine(
+                    cancelled.car.color,
+                    cancelled.car.fuelType,
+                    cancelled.car.seats,
                 )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = "${cancelled.car.color} · ${cancelled.car.fuelType} · " +
-                        cancelled.car.seats,
-                    style = FleetlineType.BodySupporting,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (carSpecs.isNotBlank()) {
+                    Spacer(Modifier.height(Dimens.space4))
+                    Text(
+                        text = carSpecs,
+                        style = FleetlineType.BodySupporting,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

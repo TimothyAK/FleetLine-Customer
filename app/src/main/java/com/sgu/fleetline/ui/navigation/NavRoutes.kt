@@ -27,7 +27,6 @@ object NavRoutes {
     const val CAR_DETAILS = "car_details/{carId}"
 
     // Booking flow routes
-    const val RENTAL_DATES = "rental_dates/{carId}"
     const val REVIEW_BOOKING = "review_booking/{bookingId}"
     const val BOOKING_CONFIRMED = "booking_confirmed/{bookingId}"
 
@@ -59,7 +58,6 @@ object NavRoutes {
 
     // Route builders keep argument interpolation out of the navigation host.
     fun carDetails(carId: String): String = CAR_DETAILS.replace("{carId}", carId)
-    fun rentalDates(carId: String) = "rental_dates/$carId"
     fun reviewBooking(bookingId: String) = "review_booking/$bookingId"
     fun bookingConfirmed(bookingId: String) = "booking_confirmed/$bookingId"
     fun bookingDetails(bookingId: String) = "booking_details/$bookingId"

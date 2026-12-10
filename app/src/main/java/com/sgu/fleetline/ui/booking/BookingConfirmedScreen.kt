@@ -347,12 +347,14 @@ private fun ConfirmedBookingCard(
                     style = FleetlineType.TitleCard,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.height(Dimens.space4))
-                Text(
-                    text = draft.car.plate,
-                    style = FleetlineType.BodySupporting,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (draft.car.plate.isNotBlank()) {
+                    Spacer(Modifier.height(Dimens.space4))
+                    Text(
+                        text = draft.car.plate,
+                        style = FleetlineType.BodySupporting,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(Dimens.space12))
